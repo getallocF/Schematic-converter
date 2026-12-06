@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schematic to MCAddon Converter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<style>
+:root{--bg:#f6f9fb;--sf:#fff;--bd:#e1e8ee;--tx:#1b2631;--mu:#677789;--ac:#0b6e99;--ah:#095a7d;--so:#e7f3f9;--er:#b4233a;--ok:#12805c;--wn:#9a6a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161d;--sf:#151f28;--bd:#243241;--tx:#e8eef3;--mu:#8fa1b3;--ac:#4cb4e0;--ah:#7accee;--so:#12303f;--er:#ff8a9b;--ok:#4cd3a0;--wn:#f0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161d;--sf:#151f28;--bd:#243241;--tx:#e8eef3;--mu:#8fa1b3;--ac:#4cb4e0;--ah:#7accee;--so:#12303f;--er:#ff8a9b;--ok:#4cd3a0;--wn:#f0b84a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:22px 18px 70px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}.logo i{width:22px;height:22px;border-radius:7px;background:var(--ac);display:inline-block;position:relative}.logo i:after{content:"";position:absolute;inset:6px;border-radius:2px;background:var(--bg)}
+h1{font:400 clamp(32px,7vw,46px)/1.12 "Source Serif 4",Georgia,serif;letter-spacing:-.015em;margin:44px 0 12px}
+h1 em{color:var(--ac);font-style:normal}
+.s{color:var(--mu);margin:0 0 26px;max-width:560px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:20px;margin:16px 0;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#drop{border-style:dashed;border-width:1.5px;text-align:center;padding:38px 18px;cursor:pointer;transition:.15s}
+#drop.o,#drop:hover{border-color:var(--ac);background:var(--so)}
+#drop b{font:500 19px "Source Serif 4",Georgia,serif;display:block;margin:6px 0 4px}
+button{font:inherit;font-weight:500;color:#fff;background:var(--ac);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;transition:.15s}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#06202c}}
+:root[data-theme="dark"] button{color:#06202c}
+button:hover{background:var(--ah)}button:disabled{opacity:.5;cursor:default}
+button.o{background:transparent;color:var(--ac);border:1px solid var(--bd)}button.o:hover{background:var(--so)}
+h2{font:500 20px "Source Serif 4",Georgia,serif;margin:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.k{background:var(--bg);border-radius:12px;padding:11px 13px}.k b{display:block;font-size:17px;font-weight:600}.k span{color:var(--mu);font-size:12px}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+input[type=number],textarea{width:100%;background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:9px;padding:8px 10px;font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+textarea{font:12px ui-monospace,Menlo,monospace;min-height:70px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--ac);font-weight:500}
+.st{display:flex;align-items:center;gap:10px;padding:5px 0;color:var(--mu);font-size:14px}.st.on{color:var(--tx);font-weight:500}.st.ok{color:var(--ok)}
+.st span:first-child{width:16px;text-align:center}.bar{flex:1;height:4px;background:var(--bd);border-radius:9px;overflow:hidden}.bar div{height:100%;width:0;background:var(--ac);transition:width .12s}
+pre{background:var(--bg);border-radius:10px;padding:12px;overflow-x:auto;font-size:12px;margin:8px 0 0}
+.tb{overflow-x:auto;margin-top:8px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mu);font-weight:500}
+.t{font-size:11px;padding:1px 8px;border-radius:9px;background:var(--so);color:var(--ac)}.t.p{color:var(--wn)}.t.f{color:var(--er)}.t.r{color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hide{display:none}#err{color:var(--er);margin:8px 0}#wn{color:var(--wn);font-size:13px;margin-top:8px}
+code{background:var(--bg);padding:1px 6px;border-radius:5px;font-size:13px}
+</style></head><body><main>
+<div class="logo"><i></i>Schematic to MCAddon</div>
+<h1>Ubah bangunan Java jadi <em>addon Bedrock</em></h1>
+<p class="s">Upload .schem atau .schematic, lalu jalankan <code>/function load</code> di Minecraft Bedrock. Semua diproses di browser Anda, tidak ada file yang diunggah ke server.</p>
+
+<div class="card" id="drop"><div style="font-size:26px;color:var(--ac)">↑</div><b>Tarik file schematic ke sini</b><p class="s" style="margin:0 auto 14px">.schem (Sponge v2/v3) dan .schematic (klasik)</p><button id="br">Pilih file</button><input id="f" type="file" accept=".schem,.schematic" class="hide"></div>
+<div id="err"></div>
+
+<div class="card hide" id="dash">
+ <h2 id="fn"></h2>
+ <div class="grid" style="margin:14px 0" id="info"></div>
+ <div class="grid">
+  <div><label>Potongan X (maks 64)</label><input type="number" id="sx" value="32" min="1" max="64"></div>
+  <div><label>Potongan Y (maks 256)</label><input type="number" id="sy" value="64" min="1" max="256"></div>
+  <div><label>Potongan Z (maks 64)</label><input type="number" id="sz" value="32" min="1" max="64"></div>
+  <div><label>Offset X</label><input type="number" id="ox" value="0"></div>
+  <div><label>Offset Y</label><input type="number" id="oy" value="0"></div>
+  <div><label>Offset Z</label><input type="number" id="oz" value="0"></div>
+ </div>
+ <details><summary>Mapping blok kustom</summary><p class="s" style="margin:6px 0">Satu per baris: <code>nama_java=nama_bedrock</code>, misalnya <code>sea_lantern=sea_lantern</code>.</p><textarea id="cm" spellcheck="false" placeholder="oak_planks=planks"></textarea></details>
+ <div class="row" style="margin-top:16px"><button id="go">Mulai konversi</button><span id="est" class="s" style="margin:0"></span></div>
+</div>
+
+<div class="card hide" id="proc"></div>
+
+<div class="card hide" id="res">
+ <h2 style="color:var(--ok)">Konversi selesai</h2>
+ <div class="grid" style="margin:14px 0" id="rs"></div>
+ <div class="row"><button id="d1">Download MCAddon</button><button class="o" id="d2">MCStructure ZIP</button><button class="o" id="d3">load.mcfunction</button></div>
+ <p class="s" style="margin:12px 0 0;font-size:13px">Browser hanya mengizinkan .zip. Ganti nama <code>Converted_Build.mcaddon.zip</code> menjadi <code>Converted_Build.mcaddon</code> lalu import.</p><div id="wn"></div>
+ <h2 style="margin-top:22px">Struktur folder</h2><pre id="tree"></pre>
+ <h2 style="margin-top:22px">Block mapping report</h2><div class="tb"><table id="rep"></table></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),VER=18153475;
+const gunzip=async b=>{try{return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}catch(e){return new Uint8Array(b)}};
+
+/* NBT reader (Java, big endian) */
+function readNBT(u){const dv=new DataView(u.buffer,u.byteOffset,u.byteLength),td=new TextDecoder();let p=0;
+const str=()=>{const n=dv.getUint16(p);p+=2;const s=td.decode(u.subarray(p,p+n));p+=n;return s};
+const rd=t=>{switch(t){case 1:return dv.getInt8(p++);case 2:p+=2;return dv.getInt16(p-2);case 3:p+=4;return dv.getInt32(p-4);case 4:p+=8;return dv.getBigInt64(p-8);case 5:p+=4;return dv.getFloat32(p-4);case 6:p+=8;return dv.getFloat64(p-8);
+case 7:{const n=dv.getInt32(p);p+=4;const r=u.subarray(p,p+n);p+=n;return r}case 8:return str();
+case 9:{const it=dv.getInt8(p++),n=dv.getInt32(p);p+=4;const a=[];for(let i=0;i<n;i++)a.push(rd(it));return a}
+case 10:{const o={};for(;;){const k=dv.getInt8(p++);if(!k)break;const nm=str();o[nm]=rd(k)}return o}
+case 11:{const n=dv.getInt32(p);p+=4;const a=[];for(let i=0;i<n;i++){a.push(dv.getInt32(p));p+=4}return a}
+case 12:{const n=dv.getInt32(p);p+=4;p+=8*n;return[]}default:throw Error('Tag NBT tidak dikenal: '+t)}};
+if(dv.getInt8(0)!==10)throw Error('Bukan file NBT/schematic yang valid');p=1;str();return rd(10)}
+
+/* NBT writer (Bedrock, little endian) */
+class W{constructor(){this.a=new Uint8Array(1<<16);this.n=0;this.d=new DataView(this.a.buffer)}
+g(k){if(this.n+k>this.a.length){const b=new Uint8Array(Math.max(this.a.length*2,this.n+k));b.set(this.a);this.a=b;this.d=new DataView(b.buffer)}}
+b(v){this.g(1);this.a[this.n++]=v&255}i(v){this.g(4);this.d.setInt32(this.n,v,true);this.n+=4}
+s(v){const e=new TextEncoder().encode(v);this.g(2+e.length);this.d.setUint16(this.n,e.length,true);this.n+=2;this.a.set(e,this.n);this.n+=e.length}
+raw(u){this.g(u.length);this.a.set(u,this.n);this.n+=u.length}out(){return this.a.slice(0,this.n)}}
+const LE=new Uint8Array(new Uint32Array([1]).buffer)[0]===1;
+function i32(w,arr){if(LE)w.raw(new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength));else for(const v of arr)w.i(v)}
+function mcs(sx,sy,sz,i1,i2,pal){const w=new W();
+w.b(10);w.s('');w.b(3);w.s('format_version');w.i(1);
+w.b(9);w.s('size');w.b(3);w.i(3);w.i(sx);w.i(sy);w.i(sz);
+w.b(10);w.s('structure');
+w.b(9);w.s('block_indices');w.b(9);w.i(2);
+w.b(3);w.i(i1.length);i32(w,i1);w.b(3);w.i(i2.length);i32(w,i2);
+w.b(9);w.s('entities');w.b(10);w.i(0);
+w.b(10);w.s('palette');w.b(10);w.s('default');
+w.b(9);w.s('block_palette');w.b(10);w.i(pal.length);
+for(const e of pal){w.b(8);w.s('name');w.s(e.name);w.b(10);w.s('states');
+ for(const[k,v]of Object.entries(e.states)){if(typeof v==='string'){w.b(8);w.s(k);w.s(v)}else if(v.b!==undefined){w.b(1);w.s(k);w.b(v.b)}else{w.b(3);w.s(k);w.i(v.i)}}
+ w.b(0);w.b(3);w.s('version');w.i(VER);w.b(0)}
+w.b(10);w.s('block_position_data');w.b(0);w.b(0);w.b(0);w.b(0);
+w.b(9);w.s('structure_world_origin');w.b(3);w.i(3);w.i(0);w.i(0);w.i(0);
+w.b(0);return w.out()}
+
+/* ZIP (store) */
+const CT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(~c)>>>0};
+function zip(files){const parts=[],cd=[],te=new TextEncoder();let off=0,cs=0;
+for(const f of files){const n=te.encode(f.n),c=crc(f.d),L=f.d.length;
+const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint32(14,c,true);h.setUint32(18,L,true);h.setUint32(22,L,true);h.setUint16(26,n.length,true);
+parts.push(h.buffer,n,f.d);
+const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint32(16,c,true);e.setUint32(20,L,true);e.setUint32(24,L,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+cd.push(e.buffer,n);off+=30+n.length+L;cs+=46+n.length}
+const E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,files.length,true);E.setUint16(10,files.length,true);E.setUint32(12,cs,true);E.setUint32(16,off,true);
+return new Blob([...parts,...cd,E.buffer],{type:'application/zip'})}
+
+/* ---------- Mapping Java -> Bedrock ----------
+   Prinsip: nama blok Java dipertahankan (Bedrock modern memakai nama yang sama),
+   kecuali yang berbeda di tabel REN. State HANYA ditulis bila sudah dipetakan,
+   state Java lain dibuang agar tidak menghasilkan "undefined block". */
+const REN={cave_air:'air',void_air:'air',dirt_path:'grass_path',cobweb:'web',terracotta:'hardened_clay',snow_block:'snow',snow:'snow_layer',slime_block:'slime',lily_pad:'waterlily',nether_bricks:'nether_brick',red_nether_bricks:'red_nether_brick',end_stone_bricks:'end_bricks',bricks:'brick_block',stone_stairs:'normal_stone_stairs',stone_slab:'normal_stone_slab',melon:'melon_block',jack_o_lantern:'lit_pumpkin',magma_block:'magma',grass:'short_grass',moving_piston:'air',piston_head:'air',bubble_column:'air',
+ oak_sign:'standing_sign',oak_wall_sign:'wall_sign',wall_torch:'torch',soul_wall_torch:'soul_torch',redstone_wall_torch:'redstone_torch',flower_pot:'flower_pot'};
+const LEG={1:'stone',2:'grass_block',3:'dirt',4:'cobblestone',5:'oak_planks',7:'bedrock',8:'water',9:'water',10:'lava',11:'lava',12:'sand',13:'gravel',14:'gold_ore',15:'iron_ore',16:'coal_ore',17:'oak_log',18:'oak_leaves',20:'glass',24:'sandstone',35:'white_wool',41:'gold_block',42:'iron_block',45:'bricks',47:'bookshelf',48:'mossy_cobblestone',49:'obsidian',53:'oak_stairs',57:'diamond_block',65:'ladder',67:'cobblestone_stairs',79:'ice',80:'snow_block',82:'clay',98:'stone_bricks',102:'glass_pane',108:'brick_stairs',109:'stone_brick_stairs',155:'quartz_block'};
+const FD={down:0,up:1,north:2,south:3,west:4,east:5},WD={east:0,west:1,south:2,north:3},DD={east:0,south:1,west:2,north:3},GD={south:0,west:1,north:2,east:3},OPP={east:'west',west:'east',north:'south',south:'north'};
+const B=v=>({b:v?1:0}),I=v=>({i:+v||0}),T=v=>v==='true',WC={none:'none',low:'short',tall:'tall'};
+const FDSET=/^(chest|trapped_chest|ender_chest|furnace|blast_furnace|smoker|ladder|dispenser|dropper|barrel|observer|piston|sticky_piston|hopper|end_rod|lightning_rod)$/;
+function conv(s,custom){let fb=false;if(s.endsWith('#fb')){fb=true;s=s.slice(0,-3)}
+const[nm,pr]=s.split('[');const n=nm.replace('minecraft:','');const p={};
+if(pr)pr.slice(0,-1).split(',').forEach(x=>{const[k,v]=x.split('=');p[k]=v});
+let name=custom[n]||REN[n]||n;const st={};let kind='r',wl=T(p.waterlogged),done=true;
+if(fb)kind='f';
+else if(name==='air')kind='a';
+else if(custom[n])kind='c';
+else if(/_stairs$/.test(n)){st.weirdo_direction=I(WD[p.facing]);st.upside_down_bit=B(p.half==='top')}
+else if(/_slab$/.test(n)){if(p.type==='double')name=name.replace('_slab','_double_slab');st.top_slot_bit=B(p.type==='top')}
+else if(/_door$/.test(n)){st.direction=I(DD[p.facing]);st.door_hinge_bit=B(p.hinge==='right');st.open_bit=B(T(p.open));st.upper_block_bit=B(p.half==='upper')}
+else if(/_trapdoor$/.test(n)){st.direction=I(WD[p.facing]);st.open_bit=B(T(p.open));st.upside_down_bit=B(p.half==='top')}
+else if(/_fence_gate$/.test(n)){st.direction=I(GD[p.facing]);st.open_bit=B(T(p.open));st.in_wall_bit=B(T(p.in_wall))}
+else if(/_leaves$/.test(n)){st.persistent_bit=B(T(p.persistent))}
+else if(/_wall$/.test(n)){for(const d of['north','east','south','west'])st['wall_connection_type_'+d]=WC[p[d]]||'none';st.wall_post_bit=B(T(p.up))}
+else if(/^(wall_)?torch$|^soul_wall_torch$|^redstone_wall_torch$/.test(n)||/^(soul_)?torch$/.test(n)){st.torch_facing_direction=/wall/.test(n)?(OPP[p.facing]||'top'):'top'}
+else if(n==='redstone_torch'){st.torch_facing_direction='top'}
+else if(/^(lantern|soul_lantern)$/.test(n)){st.hanging=B(T(p.hanging))}
+else if(n==='water'||n==='lava'){const l=+p.level||0;if(l>0)name='flowing_'+n;st.liquid_depth=I(l)}
+else if(n==='snow'){st.height=I((+p.layers||1)-1);st.covered_bit=B(0)}
+else if(n==='vine'){st.vine_direction_bits=I((T(p.south)?1:0)|(T(p.west)?2:0)|(T(p.north)?4:0)|(T(p.east)?8:0))}
+else if(/^(tall_grass|large_fern|lilac|rose_bush|peony|sunflower|tall_seagrass)$/.test(n)){st.upper_block_bit=B(p.half==='upper')}
+else if(/^potted_/.test(n)||n==='flower_pot'){name='flower_pot';st.update_bit=B(0)}
+else if(/_wall_sign$/.test(n)){name=n.replace('_wall_sign','')==='oak'?'wall_sign':n;st.facing_direction=I(FD[p.facing]);wl=wl}
+else if(/_sign$/.test(n)&&n!=='oak_sign'){name=n.replace('_sign','_standing_sign');st.ground_sign_direction=I(p.rotation)}
+else if(n==='oak_sign'){st.ground_sign_direction=I(p.rotation)}
+else if(/_button$/.test(n)){st.facing_direction=I(p.face==='floor'?1:p.face==='ceiling'?0:FD[p.facing]);st.button_pressed_bit=B(T(p.powered))}
+else if(/_bed$/.test(n)){name='bed';st.direction=I(DD[p.facing]);st.head_piece_bit=B(p.part==='head');st.occupied_bit=B(0)}
+else if(/^(anvil|loom|campfire|soul_campfire|lectern|grindstone)$/.test(n)){st.direction=I(DD[p.facing])}
+else if(p.axis&&!/portal/.test(n)){st.pillar_axis=p.axis}
+else if(FDSET.test(n)){st.facing_direction=I(FD[p.facing]??(n==='hopper'?0:2));if(/furnace|smoker/.test(n)&&T(p.lit))name='lit_'+name;if(n==='barrel')st.open_bit=B(T(p.open))}
+else if(n==='redstone_lamp'){if(T(p.lit))name='lit_redstone_lamp'}
+else{done=false;kind=Object.keys(p).length&&!/^(waterlogged)$/.test(Object.keys(p).join())?'p':'r'}
+return{name:'minecraft:'+name,states:st,kind,wl}}
+
+/* Parser schematic */
+function parse(root){const r=root.Schematic||root;const Wd=r.Width,H=r.Height,L=r.Length;
+if(!(Wd>0&&H>0&&L>0))throw Error('Dimensi schematic tidak valid');
+const ids=new Uint16Array(Wd*H*L),names=[];let legacy=false;
+if(r.Blocks instanceof Uint8Array){legacy=true;const ad=r.AddBlocks;
+for(let i=0;i<ids.length;i++){let id=r.Blocks[i];if(ad)id|=((i&1)?ad[i>>1]>>4:ad[i>>1]&15)<<8;ids[i]=id;if(names[id]===undefined)names[id]=id?'minecraft:'+(LEG[id]||'stone')+(LEG[id]?'':'#fb'):'minecraft:air'}}
+else{const pal=r.Blocks?.Palette||r.Palette,data=r.Blocks?.Data||r.BlockData;
+if(!pal||!data)throw Error('Format tidak dikenali: Palette/BlockData tidak ditemukan');
+for(const[k,v]of Object.entries(pal))names[v]=k;
+let p=0;for(let i=0;i<ids.length;i++){let v=0,s=0,b;do{b=data[p++];v|=(b&127)<<s;s+=7}while(b&128);ids[i]=v}}
+return{W:Wd,H,L,ids,names,legacy,be:(r.Blocks?.BlockEntities||r.BlockEntities||[]).length}}
+
+/* UI */
+let S=null,OUT=null;const fmt=n=>n.toLocaleString('id-ID');
+const sz=b=>b>1048576?(b/1048576).toFixed(1)+' MB':(b/1024).toFixed(1)+' KB';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#br').onclick=e=>{e.stopPropagation();$('#f').click()};$('#drop').onclick=()=>$('#f').click();
+$('#f').onchange=e=>e.target.files[0]&&load(e.target.files[0]);
+const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('o')};dz.ondragleave=()=>dz.classList.remove('o');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('o');e.dataTransfer.files[0]&&load(e.dataTransfer.files[0])};
+async function load(f){$('#err').textContent='';['dash','proc','res'].forEach(i=>$('#'+i).classList.add('hide'));
+try{if(!/\.(schem|schematic)$/i.test(f.name))throw Error('Format tidak didukung. Gunakan .schem atau .schematic');
+S=parse(readNBT(await gunzip(new Uint8Array(await f.arrayBuffer()))));S.file=f;
+$('#fn').textContent=f.name;const tot=S.W*S.H*S.L;
+$('#info').innerHTML=[['Ukuran file',sz(f.size)],['Dimensi',`${S.W}×${S.H}×${S.L}`],['Total blok',fmt(tot)],['Jenis blok',S.names.filter(Boolean).length],['Format',S.legacy?'Klasik':'Sponge']].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('');
+$('#dash').classList.remove('hide');upd()}catch(e){$('#err').textContent=e.message}}
+const cfg=()=>({m:['sx','sy','sz'].map((i,k)=>Math.max(1,Math.min(k==1?256:64,+$('#'+i).value||(k==1?64:32)))),o:['ox','oy','oz'].map(i=>+$('#'+i).value||0)});
+function upd(){if(!S)return;const{m}=cfg(),n=Math.ceil(S.W/m[0])*Math.ceil(S.H/m[1])*Math.ceil(S.L/m[2]);$('#est').textContent=`maks. ${n} structure (bagian kosong dilewati)`}
+document.querySelectorAll('input[type=number]').forEach(i=>i.oninput=upd);
+const STG=['Membaca schematic','Mem-parsing data blok','Konversi blok Java ke Bedrock','Memecah structure','Membuat file .mcstructure','Membuat load.mcfunction','Mengemas MCAddon','Selesai'];
+function stg(i,p){document.querySelectorAll('.st').forEach((e,k)=>{e.className='st'+(k<i?' ok':k==i?' on':'');e.querySelector('.bar div').style.width=(k<i?100:k==i?p:0)+'%';e.firstElementChild.textContent=k<i?'✓':k==i?'•':'·'})}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+$('#go').onclick=async()=>{$('#go').disabled=true;$('#err').textContent='';$('#res').classList.add('hide');const pc=$('#proc');pc.classList.remove('hide');
+pc.innerHTML=STG.map(s=>`<div class="st"><span>·</span><span style="min-width:230px">${s}</span><div class="bar"><div></div></div></div>`).join('');
+try{await run()}catch(e){$('#err').textContent=e.message;console.error(e)}$('#go').disabled=false};
+
+async function run(){const{m,o}=cfg(),{W:Wd,H,L,ids,names}=S;
+const custom={};$('#cm').value.split('\n').forEach(l=>{const[a,b]=l.split('=').map(x=>x&&x.trim().replace('minecraft:',''));if(a&&b)custom[a]=b});
+stg(0,100);await tick();stg(1,50);
+const cnt=new Map();for(let i=0;i<ids.length;i++)cnt.set(ids[i],(cnt.get(ids[i])||0)+1);
+for(const id of cnt.keys())if(names[id]===undefined)throw Error('Palette tidak lengkap, id '+id);
+await tick();stg(2,50);const cv=[];names.forEach((n,i)=>{if(n!==undefined)cv[i]=conv(n,custom)});
+const water={name:'minecraft:water',states:{liquid_depth:{i:0}},kind:'r'};await tick();
+const uid=crypto.randomUUID(),sf=[],cmds=[];let part=0,skipped=0,t0=performance.now();
+const nx=Math.ceil(Wd/m[0]),ny=Math.ceil(H/m[1]),nz=Math.ceil(L/m[2]),total=nx*ny*nz;
+const lut=new Int32Array(names.length);
+for(let ix=0;ix<nx;ix++)for(let iy=0;iy<ny;iy++)for(let iz=0;iz<nz;iz++){
+ const x0=ix*m[0],y0=iy*m[1],z0=iz*m[2],pw=Math.min(m[0],Wd-x0),ph=Math.min(m[1],H-y0),pl=Math.min(m[2],L-z0);
+ const i1=new Int32Array(pw*ph*pl),pal=[];let i2=null,wi=-1,solid=false;lut.fill(-1);
+ for(let y=0;y<ph;y++)for(let z=0;z<pl;z++){let src=((y0+y)*L+z0+z)*Wd+x0,dst=y*pl+z;
+  for(let x=0;x<pw;x++,src++,dst+=ph*pl){const g=ids[src];let l=lut[g];
+   if(l<0){l=pal.length;lut[g]=l;pal.push(cv[g])}
+   i1[dst]=l;const c=cv[g];if(c.kind!=='a')solid=true;
+   if(c.wl){if(!i2){i2=new Int32Array(i1.length).fill(-1)}if(wi<0){wi=pal.length;pal.push(water)}i2[dst]=wi}}}
+ part++;
+ if(!solid){skipped++}else{
+  if(!i2)i2=new Int32Array(i1.length).fill(-1);
+  const id=`${x0}_${y0}_${z0}_${uid}`;sf.push({n:`structures/${id}.mcstructure`,d:mcs(pw,ph,pl,i1,i2,pal)});
+  const c=v=>'~'+v;cmds.push(`structure load "${id}" ${c(o[0]+x0)} ${c(o[1]+y0)} ${c(o[2]+z0)}`)}
+ stg(3,part/total*100);if(performance.now()-t0>30){await tick();t0=performance.now()}}
+if(!sf.length)throw Error('Bangunan kosong (hanya air/udara)');
+stg(5,50);await tick();
+const te=s=>new TextEncoder().encode(s),load={n:'functions/load.mcfunction',d:te(cmds.join('\n')+'\n')};
+stg(6,50);await tick();
+const U=()=>crypto.randomUUID();
+const man=te(JSON.stringify({format_version:2,header:{name:'Converted Build',description:`Dari ${S.file.name}. Jalankan /function load`,uuid:U(),version:[1,0,0],min_engine_version:[1,21,0]},modules:[{type:'data',uuid:U(),version:[1,0,0],description:'Structures & function'}]},null,2));
+const rd=te(`Converted Build\n\n1. Import .mcaddon dan aktifkan Behavior Pack di dunia.\n2. Berdiri di titik awal bangunan (sudut origin).\n3. Jalankan: /function load\n\nSumber: ${S.file.name} (${Wd}x${H}x${L}), ${sf.length} structure.\n`);
+const BP='Converted_Build_BP/',pk=[{n:BP+'manifest.json',d:man},{n:BP+load.n,d:load.d},...sf.map(f=>({n:BP+f.n,d:f.d})),{n:'README.txt',d:rd}];
+OUT={addon:zip(pk),st:zip(sf),fn:zip([load])};
+const K={r:['Konversi','r'],a:['Udara','r'],c:['Kustom','r'],p:['State dibuang','p'],f:['Fallback (stone)','f']};
+const rows=[...cnt.entries()].sort((a,b)=>((cv[b[0]].kind==='p'||cv[b[0]].kind==='f')-(cv[a[0]].kind==='p'||cv[a[0]].kind==='f'))||b[1]-a[1]).slice(0,80).map(([id,c])=>{const v=cv[id];return`<tr><td>${esc(names[id].replace('#fb','').replace('minecraft:',''))}</td><td>${fmt(c)}</td><td>${esc(v.name.replace('minecraft:',''))}</td><td><span class="t ${K[v.kind][1]}">${K[v.kind][0]}</span></td></tr>`}).join('');
+$('#rep').innerHTML='<tr><th>Java</th><th>Jumlah</th><th>Bedrock</th><th>Status</th></tr>'+rows;
+$('#rs').innerHTML=[['.mcstructure',sf.length],['Bagian kosong dilewati',skipped],['Perintah',cmds.length],['Ukuran addon',sz(OUT.addon.size)]].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('');
+$('#wn').textContent=cmds.length>10000?'Perintah melebihi 10.000 baris: perbesar ukuran potongan agar function bisa berjalan penuh.':'';
+$('#tree').textContent=`Converted_Build.mcaddon\n├─ Converted_Build_BP/\n│  ├─ manifest.json\n│  ├─ functions/\n│  │  └─ load.mcfunction\n│  └─ structures/ (${sf.length} file)\n└─ README.txt`;
+stg(7,100);document.querySelectorAll('.st').forEach(e=>{e.className='st ok';e.firstElementChild.textContent='✓';e.querySelector('.bar div').style.width='100%'});
+$('#res').classList.remove('hide')}
+async function save(blob,name){try{const d=await claude.use('downloads');if(!d)throw Error('Download tidak tersedia di tampilan ini');await d.save({filename:name,data:new Uint8Array(await blob.arrayBuffer())})}catch(e){if(e.code!=='declined')$('#err').textContent=e.message||String(e)}}
+$('#d1').onclick=()=>save(OUT.addon,'Converted_Build.mcaddon.zip');
+$('#d2').onclick=()=>save(OUT.st,'MCStructures.zip');
+$('#d3').onclick=()=>save(OUT.fn,'load_function.zip');
+</script></body></html>
